@@ -1,0 +1,68 @@
+VANIALOCK — INSTALLATION VPS (Ubuntu 22.04/24.04)
+
+IMPORTANT
+- L'application peut être préparée sur le VPS, mais ne la rends pas publique tant que la connexion administrateur n'est pas corrigée. Le formulaire actuel ne transmet pas de jeton CSRF et le serveur exige déjà une session administrateur pour ce formulaire : même une connexion valide est refusée avec HTTP 400.
+- Renseigne l'adresse e-mail, le mot de passe administrateur et le secret de session directement sur le VPS. Ne partage jamais signing.key, /etc/vanialock.env ou le mot de passe.
+- Ce projet fournit un système générique de licences. Le format de réponse API doit correspondre au code client de ton application ; vérifie cette compatibilité avant mise en production.
+
+1) Depuis le dossier du projet copié sur le VPS, préparer les dépendances et les répertoires :
+   sudo apt update
+   sudo apt install -y python3 python3-venv caddy curl
+   id -u vanialock >/dev/null 2>&1 || sudo useradd --system --user-group --home-dir /opt/vanialock --shell /usr/sbin/nologin vanialock
+   sudo install -d -o root -g root -m 0755 /opt/vanialock
+   sudo install -d -o vanialock -g vanialock -m 0750 /var/lib/vanialock
+   sudo install -d -o root -g vanialock -m 0750 /etc/vanialock
+
+2) Installer l'application et son service, toujours depuis le dossier du projet :
+   sudo install -o root -g root -m 0644 server.py requirements.txt /opt/vanialock/
+   sudo install -d -o root -g root -m 0755 /opt/vanialock/static /opt/vanialock/templates
+   sudo install -o root -g root -m 0644 static/style.css /opt/vanialock/static/
+   sudo install -o root -g root -m 0644 templates/*.html /opt/vanialock/templates/
+   sudo python3 -m venv /opt/vanialock/venv
+   sudo /opt/vanialock/venv/bin/python -m pip install -r /opt/vanialock/requirements.txt
+   sudo install -o root -g root -m 0644 vanialock.service /etc/systemd/system/vanialock.service
+
+3) Configurer l'administration sans écraser une configuration existante :
+   sudo test -e /etc/vanialock.env || sudo install -o root -g root -m 0600 .env.example /etc/vanialock.env
+   sudoedit /etc/vanialock.env
+   Renseigne VANIALOCK_ADMIN_EMAIL, VANIALOCK_ADMIN_PASSWORD et VANIALOCK_FLASK_SECRET. Choisis deux valeurs longues et uniques pour le mot de passe et le secret de session. Garde COOKIE_SECURE à 1 et conserve les chemins fournis pour une première installation.
+
+4) Initialiser la clé de signature et la base sans remplacer les données existantes :
+   sudo /opt/vanialock/venv/bin/python /opt/vanialock/server.py init
+   sudo chown root:vanialock /etc/vanialock/signing.key
+   sudo chmod 640 /etc/vanialock/signing.key
+   sudo chown vanialock:vanialock /var/lib/vanialock/licenses.db
+   sudo chmod 640 /var/lib/vanialock/licenses.db
+
+5) Démarrer en local sur le VPS et vérifier l'API sans afficher le contenu de la réponse :
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now vanialock
+   sudo systemctl is-active vanialock
+   curl --fail --silent --show-error --output /dev/null http://127.0.0.1:8000/api/public-key
+   En cas d'échec : sudo journalctl -u vanialock -n 50 --no-pager
+
+6) Après correction du formulaire de connexion seulement, configurer le domaine et HTTPS :
+   Fais pointer l'enregistrement DNS A de ton domaine vers l'adresse IPv4 du VPS. Si un enregistrement AAAA existe, il doit pointer vers le même VPS en IPv6.
+   Autorise les ports TCP 80 et 443 pour Caddy. N'ouvre pas le port 8000 au public : l'application écoute uniquement sur 127.0.0.1.
+   Dans /etc/caddy/Caddyfile, ajoute le bloc fourni dans caddyfile et remplace example.com par ton domaine. Conserve les blocs des autres sites.
+   sudoedit /etc/caddy/Caddyfile
+   sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+   sudo systemctl reload caddy
+
+7) Connexion :
+   Ouvre https://TON-DOMAINE/login et utilise l'adresse e-mail et le mot de passe définis à l'étape 3.
+   Vérifie que la connexion, la création d'une licence et la déconnexion fonctionnent avant d'envoyer l'URL aux utilisateurs.
+
+API
+POST https://TON-DOMAINE/api/verify
+JSON attendu :
+{"key":"VANIA-...","hwid":"identifiant-machine","nonce":"valeur-aleatoire"}
+GET https://TON-DOMAINE/api/public-key
+
+La réponse de vérification contient ok, code, nonce et signature Ed25519.
+Le client doit vérifier la signature avec la clé publique correspondante.
+Ne place JAMAIS signing.key dans le logiciel client.
+
+SAUVEGARDE
+Fais une sauvegarde protégée de /var/lib/vanialock, /etc/vanialock et /etc/vanialock.env. Pour copier la base SQLite à froid, arrête le service le temps de la copie.
+La perte de signing.key invaliderait la vérification des signatures existantes.

@@ -1,0 +1,14 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VaniaLock — Admin</title><link rel="stylesheet" href="/static/style.css"></head><body>
+<header><div class="brand">Vania<span>Lock</span></div><form method="post" action="/logout"><input type="hidden" name="csrf" value="{{csrf_token()}}"><button class="secondary">Déconnexion</button></form></header>
+<main class="wrap"><h1>Tableau de bord</h1>
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="notice {{category}}">{{message}}</div>{% endfor %}{% endwith %}
+{% if session.get('new_license') %}<section class="panel"><h2>Nouvelle licence — copie-la maintenant</h2><code class="key">{{session.pop('new_license')}}</code></section>{% endif %}
+<section class="panel"><h2>Créer une licence</h2><form method="post" action="/licenses/create" class="inline"><input type="hidden" name="csrf" value="{{csrf_token()}}"><label>Durée (jours)<input type="number" name="days" min="1" max="3650" value="30" required></label><button>Générer une clé</button></form></section>
+<section class="panel"><h2>Licences enregistrées</h2><div class="table-wrap"><table><thead><tr><th>Clé (masquée)</th><th>HWID</th><th>Créée le</th><th>Expire le</th><th>État</th></tr></thead><tbody>
+{% for lic in licenses %}<tr><td>{{lic.key_hint}}</td><td>{{lic.hwid or "Non activée"}}</td><td>{{lic.created_at[:10]}}</td><td>{{(lic.expires_at or "")[:10] or "—"}}</td><td>{{"Révoquée" if lic.revoked else "Active"}}</td></tr>{% else %}<tr><td colspan="5">Aucune licence pour le moment.</td></tr>{% endfor %}
+</tbody></table></div></section>
+<section class="panel"><h2>Gérer une licence</h2><p class="muted">Colle la clé complète pour la révoquer ou réinitialiser son HWID.</p>
+<form method="post" action="/licenses/action"><input type="hidden" name="csrf" value="{{csrf_token()}}"><input name="key" placeholder="Clé complète VANIA-…" required>
+<div class="inline"><button name="action" value="revoke" class="danger">Révoquer</button><button name="action" value="reset_hwid" class="secondary">Réinitialiser le HWID</button></div></form></section>
+<p class="muted small">API de vérification : <code>/api/verify</code> (POST JSON). Clé publique : <code>/api/public-key</code>.</p></main></body></html>

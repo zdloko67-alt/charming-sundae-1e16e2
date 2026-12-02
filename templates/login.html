@@ -1,0 +1,7 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VaniaLock — Connexion</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><main class="panel narrow"><div class="brand">Vania<span>Lock</span></div><h1>Administration</h1><p class="muted">Connecte-toi avec ton adresse e-mail administrateur.</p>
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="notice {{category}}">{{message}}</div>{% endfor %}{% endwith %}
+<form method="post"><input type="email" name="email" placeholder="Adresse e-mail" autocomplete="username" required>
+<input type="password" name="password" placeholder="Mot de passe" autocomplete="current-password" required>
+<button type="submit">Se connecter</button></form></main></body></html>

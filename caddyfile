@@ -1,0 +1,5 @@
+# Remplace example.com par ton nom de domaine.
+example.com {
+    encode gzip
+    reverse_proxy 127.0.0.1:8000
+}
