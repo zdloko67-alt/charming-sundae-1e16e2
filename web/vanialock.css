@@ -1,0 +1,8 @@
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+[hidden] { display: none !important; }
+label { display: block; }
+button:disabled { opacity: .6; cursor: wait; }
+:focus-visible { outline: 2px solid #8fcbff; outline-offset: 3px; }
+.auth-links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; }
+.text-button { background: none; color: #a5d4ff; padding: 4px 0; text-decoration: underline; }
+.inline button { align-self: center; }
