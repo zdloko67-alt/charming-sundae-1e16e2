@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VaniaLock — Connexion</title>
+  <link rel="stylesheet" href="/assets/client.css">
+  <script type="module" src="/assets/client.js"></script>
+</head>
+<body data-page="login">
+  <main class="panel narrow">
+    <div class="brand">Vania<span>Lock</span></div>
+    <h1 id="auth-title">Administration</h1>
+    <p class="muted" id="auth-description">Connecte-toi avec ton adresse e-mail administrateur.</p>
+    <p class="notice" id="status" role="status" hidden></p>
+    <form id="auth-form" method="post">
+      <fieldset disabled>
+        <label id="auth-email-field">Adresse e-mail
+          <input type="email" name="email" autocomplete="username" maxlength="254" required>
+        </label>
+        <label id="auth-password-field">Mot de passe
+          <input type="password" name="password" autocomplete="current-password" required>
+        </label>
+        <button id="auth-submit" type="submit">Se connecter</button>
+      </fieldset>
+    </form>
+    <div class="auth-links" id="auth-links" hidden>
+      <button class="text-button" type="button" data-mode="activate">Premier accès</button>
+      <button class="text-button" type="button" data-mode="recovery">Mot de passe oublié</button>
+    </div>
+    <button class="text-button" id="auth-back" type="button" data-mode="login" hidden>Retour à la connexion</button>
+    <noscript>Active JavaScript pour accéder à l’administration.</noscript>
+  </main>
+</body>
+</html>

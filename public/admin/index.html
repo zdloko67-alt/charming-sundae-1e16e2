@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VaniaLock — Tableau de bord</title>
+  <link rel="stylesheet" href="/assets/client.css">
+  <script type="module" src="/assets/client.js"></script>
+</head>
+<body data-page="admin">
+  <header>
+    <div class="brand">Vania<span>Lock</span></div>
+    <button id="logout" class="secondary" type="button" hidden>Déconnexion</button>
+  </header>
+  <main class="wrap">
+    <h1>Tableau de bord</h1>
+    <p class="notice" id="status" role="status">Vérification de la session…</p>
+    <noscript>Active JavaScript pour accéder à l’administration.</noscript>
+    <div id="dashboard" hidden>
+      <section class="panel" id="new-license" hidden>
+        <h2>Nouvelle licence</h2>
+        <p class="muted">Copie la clé complète maintenant : elle ne sera plus affichée.</p>
+        <code class="key" id="license-key"></code>
+        <button type="button" class="secondary" id="copy-key">Copier la clé</button>
+      </section>
+      <section class="panel">
+        <h2>Créer une licence</h2>
+        <form id="create-license" method="post" class="inline">
+          <label>Durée (jours)<input type="number" name="days" min="1" max="3650" value="30" required></label>
+          <button type="submit">Générer une clé</button>
+        </form>
+      </section>
+      <section class="panel">
+        <h2>Licences enregistrées</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Clé (masquée)</th><th>HWID</th><th>Créée le</th><th>Expire le</th><th>État</th></tr></thead>
+            <tbody id="licenses"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Gérer une licence</h2>
+        <form id="manage-license" method="post">
+          <label>Clé complète<input name="key" placeholder="VANIA-…" autocomplete="off" maxlength="256" required></label>
+          <div class="inline">
+            <button type="submit" name="action" value="revoke" class="danger">Révoquer</button>
+            <button type="submit" name="action" value="reset_hwid" class="secondary">Réinitialiser le HWID</button>
+          </div>
+        </form>
+      </section>
+      <p class="muted small">Vérification : <code>POST /api/verify</code>. Clé publique : <code>GET /api/public-key</code>.</p>
+    </div>
+  </main>
+</body>
+</html>
